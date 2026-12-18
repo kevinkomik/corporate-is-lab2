@@ -9,6 +9,19 @@ class DepartmentSerializer(serializers.ModelSerializer):
 
 
 class EmployeeSerializer(serializers.ModelSerializer):
+    # Название отдела отдаём отдельным полем только для чтения: клиенту не нужно
+    # делать второй запрос к /api/departments/{id}/, чтобы показать список.
+    department_name = serializers.CharField(
+        source="department.name", read_only=True, default=None
+    )
+
     class Meta:
         model = Employee
-        fields = ["id", "full_name", "position", "hired_at", "department"]
+        fields = [
+            "id",
+            "full_name",
+            "position",
+            "hired_at",
+            "department",
+            "department_name",
+        ]
