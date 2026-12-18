@@ -47,22 +47,74 @@ CRM для отдела продаж: Django-проект, подключённ�
 
 ## REST API
 
+Базовый URL: `http://127.0.0.1:8000/api/`
+
 | Метод | URL | Действие |
 |---|---|---|
 | GET | `/api/employees/` | список сотрудников |
 | POST | `/api/employees/` | создать сотрудника |
 | GET | `/api/employees/{id}/` | один сотрудник |
+| PUT | `/api/employees/{id}/` | обновить сотрудника целиком |
 | PATCH | `/api/employees/{id}/` | частично обновить |
 | DELETE | `/api/employees/{id}/` | удалить |
 | GET | `/api/departments/` | список отделов |
+| POST | `/api/departments/` | создать отдел |
 
-Пример создания сотрудника:
+Поля сотрудника: `full_name` (строка), `position` (строка), `hired_at` (дата `YYYY-MM-DD`),
+`department` (id отдела, можно не указывать).
+
+### Примеры запросов
+
+Список сотрудников:
 
 ```
+curl http://127.0.0.1:8000/api/employees/
+```
+
+Создание отдела и сотрудника:
+
+```
+curl -X POST http://127.0.0.1:8000/api/departments/ \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Отдел продаж", "description": "Работа с клиентами"}'
+
 curl -X POST http://127.0.0.1:8000/api/employees/ \
   -H "Content-Type: application/json" \
   -d '{"full_name": "Иванова Анна", "position": "Менеджер", "hired_at": "2026-09-15", "department": 1}'
 ```
+
+Изменение сотрудника (частичное обновление — только переданные поля):
+
+```
+curl -X PATCH http://127.0.0.1:8000/api/employees/1/ \
+  -H "Content-Type: application/json" \
+  -d '{"position": "Старший менеджер"}'
+```
+
+Удаление сотрудника:
+
+```
+curl -X DELETE http://127.0.0.1:8000/api/employees/1/
+```
+
+Ответ списка сотрудников (поле `department_name` добавлено для удобства клиента):
+
+```json
+[
+  {
+    "id": 1,
+    "full_name": "Иванова Анна",
+    "position": "Менеджер",
+    "hired_at": "2026-09-15",
+    "department": 1,
+    "department_name": "Отдел продаж"
+  }
+]
+```
+
+> Примеры выше рассчитаны на сервер, запущенный на `127.0.0.1:8000`. В PowerShell
+> одинарные кавычки в `-d '...'` работают как есть; в cmd/bash при необходимости
+> замените их на экранированные двойные.
 
 ## Идея мини-ИС (итоговый проект)
 
